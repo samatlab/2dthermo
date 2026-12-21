@@ -1,0 +1,63 @@
+scattering_type: ["ADP", "IMP", "POP", "PIE"]
+
+doping: [1e18, 1e19, 1e20, 1e21, -1e21, -1e20, -1e19, -1e18]
+
+temperatures: [300, 500,  700, 900]
+
+bandgap: 1.25
+
+## a-direction
+deformation_potential:
+  - -5.9784   # D_VBM,a
+  - 3.0123    # D_CBM,a
+
+## b- direction
+#deformation_potential:
+#  - -4.3966   #D_VBM,b
+#  - -1.6906   #D_CBM,b
+
+pop_frequency:  3.84
+
+high_frequency_dielectric:  # 2D-corrected
+  - [30.189,  0.000,  0.000]
+  - [ 0.000, 29.566,  0.000]
+  - [ 0.000,  0.000,  1.000]
+
+static_dielectric:  # 2D-corrected
+  - [100.852,  0.000,  0.000]
+  - [  0.000, 73.965,  0.000]
+  - [  0.000,  0.000,  1.000]
+
+elastic_constant:  # 2D-corrected 
+  - [129.296,  56.046,  0.000,  0.000,  0.000,   0.000]
+  - [ 56.046,  58.353,  0.000,  0.000,  0.000,   0.000]
+  - [  0.000,   0.000,  0.100,  0.000,  0.000,   0.000]
+  - [  0.000,   0.000,  0.000,  0.100,  0.000,   0.000]
+  - [  0.000,   0.000,  0.000,  0.000,  0.100,   0.000]
+  - [  0.000,   0.000,  0.000,  0.000,  0.000,  56.533]
+
+piezoelectric_constant:  # C/m^2, AMSET Voigt order
+  - [ 0.00000,  0.00000,  0.00000,  0.00000,  0.00000, -1.90624]
+  - [-1.95152,  0.05463,  0.00000,  0.00000,  0.00000,  0.00000]
+  - [ 0.00000,  0.00000,  0.00000,  0.00000,  0.00000,  0.00000]
+
+interpolation_factor: 50
+
+energy_cutoff: 3.0
+
+# Numerical accuracy
+#symprec: 1e-5
+#dos_estep: 0.001
+#fd_tol: 1e-5
+
+# Wavefunction handling
+
+cache_wavefunction: false
+
+separate_mobility: true
+
+write_mesh: true
+
+# Parallelization
+nworkers: 20
+

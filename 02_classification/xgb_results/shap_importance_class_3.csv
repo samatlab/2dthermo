@@ -1,0 +1,29 @@
+feature,mean_abs_shap
+has_inversion_symmetry,0.0933325000998615
+melting_point_range,0.08957000974009517
+frac p valence electrons,0.08808110770933775
+hform,0.06034074676513694
+prototype,0.04696558643649421
+electronegativity_mean,0.04496621553642982
+frac d valence electrons,0.04113108389575413
+frac f valence electrons,0.038425239321063245
+outer_shell_electrons_range,0.03335125138180429
+thickness,0.028221513050810654
+lattice_constant,0.02390909826480692
+energy,0.021858973397434162
+polarizability_mean,0.021467409479968346
+energy_per_atom,0.019172415774646862
+surface_density,0.01320571009840932
+efermi,0.01201747776713086
+emass_vbm,0.011522175204871548
+heat_of_vaporization_min,0.009831774256735372
+alphax_el,0.008861023074809004
+atomic_weight_mean,0.008402348643110003
+emass_cbm,0.007527919697333055
+alphax_lat,0.006858833101989746
+gap,0.0043511323817708595
+specific_heat_range,0.0029510955335241397
+unfilled_p_mean,0.0
+unfilled_f_mean,0.0
+unfilled_p_std,0.0
+unfilled_d_mean,0.0

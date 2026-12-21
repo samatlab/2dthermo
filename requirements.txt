@@ -1,0 +1,26 @@
+# Core scientific computing
+python=3.10.20
+numpy==2.2.6
+scipy==1.15.2
+pandas
+matplotlib==3.10.9
+
+# Materials science and structure handling
+ase
+pymatgen
+mendeleev
+matminer
+spglib
+
+# Machine learning and clustering
+scikit-learn==1.7.2
+xgboost
+umap-learn
+shap
+
+# Phonon and TDEP-related analysis
+phonopy
+sympy 
+
+# Electronic transport: AMSET
+amset==0.5.1

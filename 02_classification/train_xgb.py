@@ -5,17 +5,9 @@ import pandas as pd
 
 from xgboost import XGBClassifier
 
-from sklearn.model_selection import (
-    train_test_split,
-    StratifiedKFold,
-    GridSearchCV
-)
+from sklearn.model_selection import (train_test_split, StratifiedKFold, GridSearchCV)
 
-from sklearn.metrics import (
-    accuracy_score,
-    classification_report,
-    confusion_matrix
-)
+from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix)
 
 from sklearn.utils.class_weight import compute_sample_weight
 
@@ -23,10 +15,7 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 df = pd.read_csv("classification.csv")
 
-df = df.drop(
-    columns=["Unnamed: 0", "umap_1", "umap_2"],
-    errors="ignore"
-)
+df = df.drop(columns=["Unnamed: 0", "umap_1", "umap_2"], errors="ignore")
 
 X = df.drop("cluster", axis=1)
 y = df["cluster"]
@@ -40,35 +29,22 @@ print(f"Classes : {len(np.unique(y))}")
 
 # Train / Test split
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    stratify=y,
-    random_state=42
-)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
 
 print("\nTrain shape:", X_train.shape)
 print("Test shape :", X_test.shape)
 
 # Sample weights (class imbalance handling)
 
-sample_weights = compute_sample_weight(
-    class_weight="balanced",
-    y=y_train
-)
+sample_weights = compute_sample_weight(class_weight="balanced", y=y_train)
 
 
-# XGBoost model (stable + SHAP compatible)
+# XGBoost model 
 
-xgb = XGBClassifier(
-    objective="multi:softprob",
-    eval_metric="mlogloss",
-    tree_method="hist",
-    random_state=42,
-    n_jobs=-1
-)
+xgb = XGBClassifier(objective="multi:softprob", eval_metric="mlogloss", tree_method="hist", random_state=42, n_jobs=-1)
 
+
+# Grid Search 
 
 # Grid Search 
 
@@ -85,32 +61,16 @@ param_grid = {
 }
 
 
-cv = StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=42
-)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 
-grid = GridSearchCV(
-    estimator=xgb,
-    param_grid=param_grid,
-    scoring="f1_macro",
-    cv=cv,
-    n_jobs=-1,          # full parallelization
-    verbose=2,
-    refit=True
-)
+grid = GridSearchCV(estimator=xgb, param_grid=param_grid, scoring="f1_macro", cv=cv, n_jobs=-1, verbose=2, refit=True)
 
 # Train model
 
 print("\nStarting Grid Search...")
 
-grid.fit(
-    X_train,
-    y_train,
-    sample_weight=sample_weights
-)
+grid.fit(X_train, y_train, sample_weight=sample_weights)
 
 print("\nGrid Search complete")
 
@@ -131,18 +91,14 @@ y_prob = best_model.predict_proba(X_test)
 
 acc = accuracy_score(y_test, y_pred)
 
-report = classification_report(
-    y_test,
-    y_pred,
-    output_dict=True
-)
+report = classification_report(y_test, y_pred, output_dict=True)
 
 cm = confusion_matrix(y_test, y_pred)
 
 print("\nTest Accuracy:", acc)
 
 
-# Save ONLY stable objects (IMPORTANT FIX)
+# Save results 
 
 os.makedirs("xgb_results", exist_ok=True)
 
@@ -158,9 +114,6 @@ joblib.dump(y_prob, "xgb_results/y_prob.pkl")
 joblib.dump(report, "xgb_results/classification_report.pkl")
 joblib.dump(cm, "xgb_results/confusion_matrix.pkl")
 
-pd.DataFrame(grid.cv_results_).to_csv(
-    "xgb_results/cv_results.csv",
-    index=False
-)
+pd.DataFrame(grid.cv_results_).to_csv("xgb_results/cv_results.csv", index=False)
 
 print("\nAll files saved in xgb_results/")

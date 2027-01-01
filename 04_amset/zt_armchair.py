@@ -30,10 +30,7 @@ ZT = (seebeck * 1e-6) ** 2 * (sigma_3d * FACTOR_2D) * temperatures[:, None] \
 print(f"\nZT values ({LABEL})")
 print("=" * 85)
 
-carrier_labels = [
-    "n = 1e18", "n = 1e19", "n = 1e20", "n = 1e21",
-    "p = 1e21", "p = 1e20", "p = 1e19", "p = 1e18"
-]
+carrier_labels = ["n = 1e18", "n = 1e19", "n = 1e20", "n = 1e21", "p = 1e21", "p = 1e20", "p = 1e19", "p = 1e18"]
 
 for i, T in enumerate(temperatures):
     print(f"\nTemperature = {T:.0f} K")

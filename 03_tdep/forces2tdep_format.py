@@ -36,8 +36,7 @@ dump("infile.forces", forces)
 # index, time, Etot, Epot, Ekin, T, P, stress(6)
 with open(f"{folder}/infile.stat", "w") as f:
     for n in range(n_snap):
-        f.write(f"{n+1} {n+1} {E[n]:.8f} {E[n]:.8f} 0.0 {T} "
-                "0.0 0.0 0.0 0.0 0.0 0.0 0.0\n")
+        f.write(f"{n+1} {n+1} {E[n]:.8f} {E[n]:.8f} 0.0 {T} " "0.0 0.0 0.0 0.0 0.0 0.0 0.0\n")
 
 with open(f"{folder}/infile.meta", "w") as f:
     f.write(f"{natoms}\n{n_snap}\n0\n{T}\n")

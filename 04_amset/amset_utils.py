@@ -53,22 +53,20 @@ _COMPONENT_INDEX = {"xx": 0, "yy": 1}
 # The two transport directions and files path
 ROOT_DIR = None
 
-ROOT_DIR = None
 DIRECTIONS = {
     "armchair": dict(
         label="armchair (a)",
         component="xx",
-        data_dir="armchair",
-        kappa_dir="armchair/KAPPA_DIR",
+        data_dir=".",
+        kappa_dir="KAPPA_DIR",
     ),
     "zigzag": dict(
         label="zigzag (b)",
         component="yy",
-        data_dir="zigzag",
-        kappa_dir="zigzag/KAPPA_DIR",
+        data_dir=".",
+        kappa_dir="KAPPA_DIR",
     ),
 }
-
 # Plot style of the combined figures: colour = carrier type, line style = direction
 CARRIER_COLOR = {"n": "tab:blue", "p": "tab:red"}
 DIRECTION_STYLE = {"armchair": dict(ls="-", marker="o"), "zigzag": dict(ls="--", marker="s")}
@@ -114,14 +112,14 @@ def load_transport_file(path, component):
 
 
 def parse_tdep_thermal_conductivity(path, component):
-    #Parse one TDEP outfile.thermal_conductivity
+    "Parse one TDEP outfile.thermal_conductivity"
     _check_component(component)
     data = np.atleast_1d(np.loadtxt(path))
     return float(data[0]), float(data[1 + _COMPONENT_INDEX[component]])
 
 
 def load_lattice_kappa(kappa_dir, component, temperatures=TDEP_TEMPERATURES):
-    #Returns (kappa_L_raw, kappa_L_2d)
+    "Returns (kappa_L_raw, kappa_L_2d)"
     kappa_L_raw = {}
     for expected_T in temperatures:
         path = os.path.join(kappa_dir, TDEP_FILE_PATTERN.format(T=expected_T))
@@ -142,7 +140,7 @@ def _check_carrier_signs(seebeck, source):
 
 
 def load_properties(data_dir, kappa_dir, component):
-    #2D-corrected transport properties for one direction (component 'xx' or 'yy').
+    "2D-corrected transport properties for one direction (component 'xx' or 'yy')"
     T, sig3 = load_transport_file(os.path.join(data_dir, "conductivity.dat"), component)
     _, seebeck = load_transport_file(os.path.join(data_dir, "seebeck.dat"), component)
     _, ke3 = load_transport_file(os.path.join(data_dir, "thermal_conductivity.dat"), component)
@@ -159,17 +157,13 @@ def load_properties(data_dir, kappa_dir, component):
     kappa_tot = kappa_e + kappa_L[:, None]
     pf = (seebeck * 1e-6) ** 2 * sigma
     zt = pf * T[:, None] / kappa_tot
-    return dict(T=T, sigma=sigma, seebeck=seebeck, kappa_e=kappa_e, kappa_L=kappa_L,
-                kappa_tot=kappa_tot, pf=pf, zt=zt)
-
+    return dict(T=T, sigma=sigma, seebeck=seebeck, kappa_e=kappa_e, kappa_L=kappa_L, kappa_tot=kappa_tot, pf=pf, zt=zt)
 
 def load_all_directions():
-    #Read both directions from their folders
+    "Read both directions from their folders"
     out = {}
     for name, cfg in DIRECTIONS.items():
-        out[name] = load_properties(os.path.join(_root(), cfg["data_dir"]),
-                                    os.path.join(_root(), cfg["kappa_dir"]),
-                                    cfg["component"])
+        out[name] = load_properties(os.path.join(_root(), cfg["data_dir"]), os.path.join(_root(), cfg["kappa_dir"]), cfg["component"])
     Ts = [np.asarray(p["T"]) for p in out.values()]
     for name, t in zip(out, Ts):
         if t.shape != Ts[0].shape or not np.allclose(t, Ts[0]):
@@ -188,7 +182,7 @@ def split_carriers(values, concentrations=CONCENTRATIONS):
 
 
 def temperature_colors(temperatures, cmap_name="coolwarm"):
-    #Map each temperature to a color (low T = cool, high T = warm).
+    "Map each temperature to a color (low T = cool, high T = warm)"
     cmap = matplotlib.colormaps[cmap_name]
     t = np.asarray(temperatures, dtype=float)
     norm = (t - t.min()) / (t.max() - t.min())
@@ -196,7 +190,7 @@ def temperature_colors(temperatures, cmap_name="coolwarm"):
 
 
 def smooth_curve(x, y, n_points=300, log_x=True, log_y=False):
-    # smooth plotting
+    "smooth plotting"
     from scipy.interpolate import PchipInterpolator
 
     x_fit = np.log10(x) if log_x else np.asarray(x, dtype=float)
@@ -210,22 +204,18 @@ def smooth_curve(x, y, n_points=300, log_x=True, log_y=False):
 
 
 def conc_tex(c):
-    #1e20 to '10^{20}',  2e21 to '2\\times10^{21}'
+    "1e20 to '10^{20}',  2e21 to '2\\times10^{21}"
     m, e = f"{abs(c):.0e}".split("e")
     return f"10^{{{int(e)}}}" if m == "1" else rf"{m}\times10^{{{int(e)}}}"
 
 
-def plot_carrier_panels(temperatures, values, ylabel, title, filename,
-                        log_y=False, sci_y=False, dpi=600, show=True):
-    #Property vs carrier 
+def plot_carrier_panels(temperatures, values, ylabel, title, filename, log_y=False, sci_y=False, dpi=600, show=True):
+    "Property vs carrier" 
     colors = temperature_colors(temperatures)
     branches = split_carriers(values)
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 5), sharey=True)
-    panels = [
-        ("n", "Electron concentration $|n|$ (cm$^{-3}$)", "n-type"),
-        ("p", "Hole concentration $p$ (cm$^{-3}$)", "p-type"),
-    ]
+    panels = [("n", "Electron concentration $|n|$ (cm$^{-3}$)", "n-type"), ("p", "Hole concentration $p$ (cm$^{-3}$)", "p-type")]
     for ax, (key, xlabel, name) in zip(axes, panels):
         conc, vals = branches[key]
         for T, v, color in zip(temperatures, vals, colors):
@@ -255,9 +245,8 @@ def plot_carrier_panels(temperatures, values, ylabel, title, filename,
 
 # Combined plots vs TEMPERATURE: n/p x armchair/zigzag at ONE common concentration
 
-def choose_common_concentration(all_props, opt_T=None, fixed_conc=None, rule=None,
-                                concentrations=CONCENTRATIONS):
-    #Choosing common carrier concentration
+def choose_common_concentration(all_props, opt_T=None, fixed_conc=None, rule=None, concentrations=CONCENTRATIONS):
+    "Choosing common carrier concentration"
     opt_T = OPT_TEMPERATURE if opt_T is None else opt_T
     fixed_conc = COMMON_CONCENTRATION if fixed_conc is None else fixed_conc
     rule = COMMON_RULE if rule is None else rule
@@ -273,7 +262,7 @@ def choose_common_concentration(all_props, opt_T=None, fixed_conc=None, rule=Non
             return float(zt[it, col]), it
         return float(zt[it_fixed, col]), it_fixed
 
-    cols = {}                                   # |n| -> (column n-type, column p-type)
+    cols = {}
     for a in sorted(set(np.abs(concentrations))):
         cn = np.where(np.isclose(concentrations, -a, rtol=1e-9))[0]
         cp = np.where(np.isclose(concentrations, +a, rtol=1e-9))[0]
@@ -289,29 +278,25 @@ def choose_common_concentration(all_props, opt_T=None, fixed_conc=None, rule=Non
     if fixed_conc is not None:
         a_sel = next((a for a in cols if np.isclose(a, abs(fixed_conc), rtol=1e-6)), None)
         if a_sel is None:
-            raise ValueError(f"COMMON_CONCENTRATION = {fixed_conc:g} is not on the grid for both "
-                             f"carriers; available |n|: {sorted(cols)}")
+            raise ValueError(f"COMMON_CONCENTRATION = {fixed_conc:g} is not on the grid for both " f"carriers; available |n|: {sorted(cols)}")
         used_rule = "fixed"
     else:
         a_sel = max(cols, key=score)
         used_rule = rule
 
-    out = {"common": a_sel, "rule": used_rule, "at_edge": a_sel in (min(cols), max(cols)),
-           "idx": {"n": cols[a_sel][0], "p": cols[a_sel][1]}, "info": {}}
+    out = {"common": a_sel, "rule": used_rule, "at_edge": a_sel in (min(cols), max(cols)),"idx": {"n": cols[a_sel][0], "p": cols[a_sel][1]}, "info": {}}
     for d in names:
         zt = all_props[d]["zt"]
         out["info"][d] = {}
         for key, j in (("n", 0), ("p", 1)):
             zmax, it = best(zt, cols[a_sel][j])
             own_a = max(cols, key=lambda a, j=j, zt=zt: best(zt, cols[a][j])[0])
-            out["info"][d][key] = dict(zt_max=zmax, T_best=float(T[it]),
-                                       own_conc=own_a, own_zt=best(zt, cols[own_a][j])[0])
+            out["info"][d][key] = dict(zt_max=zmax, T_best=float(T[it]), own_conc=own_a, own_zt=best(zt, cols[own_a][j])[0])
     return out
 
 
 def print_common(opt):
-    how = {"sum": "highest total ZT of the four curves", "max": "highest single ZT",
-           "fixed": "set by COMMON_CONCENTRATION"}[opt["rule"]]
+    how = {"sum": "highest total ZT of the four curves", "max": "highest single ZT", "fixed": "set by COMMON_CONCENTRATION"}[opt["rule"]]
     print(f"Common concentration |n| = {opt['common']:.0e} cm^-3 for n/p and armchair/zigzag  ({how})")
     for d, cfg in DIRECTIONS.items():
         for key, name in (("p", "p-type"), ("n", "n-type")):
@@ -319,16 +304,14 @@ def print_common(opt):
             line = f"  {cfg['label']:14s} {name}: ZT = {o['zt_max']:.4f} at {o['T_best']:.0f} K"
             if not np.isclose(o["own_conc"], opt["common"], rtol=1e-6):
                 loss = 100 * (1 - o["zt_max"] / o["own_zt"])
-                line += (f"   (own optimum |n| = {o['own_conc']:.0e}, ZT = {o['own_zt']:.4f}; "
-                         f"{loss:.1f}% lower here)")
+                line += (f"   (own optimum |n| = {o['own_conc']:.0e}, ZT = {o['own_zt']:.4f}; " f"{loss:.1f}% lower here)")
             print(line)
     if opt["at_edge"]:
-        print("  WARNING: the common |n| is at the edge of the computed range; "
-              "the true optimum may lie outside it.")
+        print("  WARNING: the common |n| is at the edge of the computed range; " "the true optimum may lie outside it.")
 
 
 def zt_table(T, zt, concentrations=CONCENTRATIONS):
-    #Print ZT for every temperature and concentration, n- and p-type separately.
+    "Print ZT for every temperature and concentration, n- and p-type separately"
     branches = split_carriers(zt, concentrations)
     for key, name in (("n", "n-type"), ("p", "p-type")):
         conc, vals = branches[key]
@@ -339,7 +322,7 @@ def zt_table(T, zt, concentrations=CONCENTRATIONS):
 
 
 def compare_plot(all_props, opt, key, ylabel, filename, title=None, sci_y=False, dpi=600, show=True):
-    #one axes, four curves at the common concentration: p/n-type x armchair/zigzag.
+    "one axes, four curves at the common concentration: p/n-type x armchair/zigzag"
     T = np.asarray(next(iter(all_props.values()))["T"])
     fig, ax = plt.subplots(figsize=(6, 5))
     for d, cfg in DIRECTIONS.items():
@@ -380,7 +363,7 @@ def compare_plot(all_props, opt, key, ylabel, filename, title=None, sci_y=False,
 
 
 def compare_lattice_plot(all_props, ylabel, filename, title=None, dpi=600, show=True):
-    #Lattice thermal conductivity vs T, armchair and zigzag (independent of doping)
+    "Lattice thermal conductivity vs T, armchair and zigzag (independent of doping)"
     T = np.asarray(next(iter(all_props.values()))["T"])
     fig, ax = plt.subplots(figsize=(6, 5))
     for d, cfg in DIRECTIONS.items():

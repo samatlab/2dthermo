@@ -12,8 +12,7 @@ a = ap.parse_args()
 def natural_key(s):
     return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s)]
 
-paths = sorted(glob.glob(os.path.join(a.results_dir, "**", a.pattern),
-                         recursive=True), key=natural_key)
+paths = sorted(glob.glob(os.path.join(a.results_dir, "**", a.pattern), recursive=True), key=natural_key)
 if not paths:
     sys.exit(f"No files matching {a.pattern} under {a.results_dir}")
 
@@ -23,7 +22,7 @@ ref_sym = ref.get_chemical_symbols()
 
 def mic_2d(vec, cell):
     frac = np.linalg.solve(cell.T, vec)
-    frac[:2] -= np.round(frac[:2])      # x,y periodic; z not wrapped
+    frac[:2] -= np.round(frac[:2])
     return cell.T @ frac
 
 F, U, E, names = [], [], [], []
@@ -41,8 +40,7 @@ for p in paths:
 
 F, U, E = map(np.array, (F, U, E))
 print(f"{len(E)} ok / {len(paths)} found")
-print(f"Energy per atom (eV): mean {E.mean()/natoms:.5f}, "
-      f"std {E.std()/natoms*1000:.3f} meV/atom")
+print(f"Energy per atom (eV): mean {E.mean()/natoms:.5f}, " f"std {E.std()/natoms*1000:.3f} meV/atom")
 if E.std() < 1e-6:
     sys.exit("Energies are constant -- something is wrong, nothing saved.")
 print(f"max |u| = {np.abs(U).max():.3f} A, force rms = {np.sqrt((F**2).mean()):.3f} eV/A")

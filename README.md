@@ -1,4 +1,8 @@
-# 2D Thermoelectric Materials Screening and Analysis
+# Uncovering latent 2D thermoelectric design spaces
+
+<p align="center">
+  <img src="figure-1.png" width="850">
+</p>
 
 ## Repository Structure
 
@@ -12,10 +16,10 @@
 │   └── Classification scripts and notebooks
 │
 ├── 03_tdep/
-│   └── TDEP input generation and analysis
+│   └── sTDEP input and output files
 │
 ├── 04_amset/
-│   └── AMSET input generation and analysis
+│   └── AMSET input and output files
 │
 ├── requirements.txt
 ├── README.md

@@ -1,5 +1,9 @@
 # Uncovering latent 2D thermoelectric design spaces
 
+<p align="center">
+  <img src="./fig1.png" alt="Research workflow" width="850">
+</p>
+
 ## Repository Structure
 
 ```text
